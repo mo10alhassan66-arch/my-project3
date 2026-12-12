@@ -1,0 +1,452 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تقييم الطلاب | الأستاذ الحسن ضياء</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;font-family:Tahoma,Arial;background:linear-gradient(135deg,#e0f7fa,#f3e5f5,#fff3e0);color:#263238}
+.container{max-width:1500px;margin:auto}
+header{text-align:center;padding:28px 12px;border-radius:25px;color:white;background:linear-gradient(120deg,#6c63ff,#00bcd4,#ff9800);box-shadow:0 10px 25px #0002}
+header h1{margin:0;font-size:30px}
+header p{margin:10px 0 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.card{background:white;padding:17px;border-radius:18px;text-align:center;box-shadow:0 5px 15px #0001;border-bottom:5px solid #6c63ff}
+.card strong{display:block;font-size:24px;color:#5145cd;margin-top:7px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:22px 0}
+.filters button,.action{border:0;padding:12px 20px;border-radius:12px;font-weight:bold;cursor:pointer}
+.filters button{background:white;color:#5145cd;box-shadow:0 3px 10px #0001}
+.filters button.active{background:#5145cd;color:white}
+.section-title{text-align:center;color:#4a148c;margin:25px 0 15px}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end;max-width:900px;margin:20px auto 30px}
+.winner{background:white;text-align:center;padding:15px 8px;border-radius:18px;box-shadow:0 5px 15px #0002;border:2px solid #eee;min-width:0}
+.winner.first{border-color:#ffc107;transform:translateY(-9px)}
+.medal{font-size:35px}
+.winner .name{font-weight:bold;margin:8px 0;overflow-wrap:anywhere}
+.winner .score{font-size:22px;color:#00897b;font-weight:bold}
+.winner .class-label{font-size:12px;color:#777;margin-top:5px}
+.table-wrap{overflow-x:auto;background:white;border-radius:18px;box-shadow:0 8px 25px #0001}
+table{width:100%;border-collapse:collapse;min-width:1100px}
+th{background:#5145cd;color:white;padding:13px 8px;position:sticky;top:0}
+td{padding:9px 7px;text-align:center;border-bottom:1px solid #eee}
+tr:nth-child(even){background:#f7f7ff}
+tr:hover{background:#e8f8ff}
+.student{text-align:right;font-weight:bold;min-width:260px}
+.rank{font-weight:bold;color:#5145cd}
+.class-cell{font-weight:bold;color:#00838f;white-space:nowrap}
+.total{font-size:18px;font-weight:bold;color:#00897b}
+.counter{display:flex;align-items:center;justify-content:center;gap:6px}
+.counter button{width:32px;height:32px;border:0;border-radius:9px;font-size:18px;font-weight:bold;cursor:pointer}
+.plus{background:#dcedc8;color:#33691e}
+.minus{background:#ffcdd2;color:#b71c1c}
+.value{min-width:22px;font-weight:bold;font-size:17px}
+.bump{animation:bump .3s ease}
+@keyframes bump{0%{transform:scale(1)}50%{transform:scale(1.35);background:#fff59d}100%{transform:scale(1)}}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0}
+.action{color:white;box-shadow:0 4px 10px #0002}
+.print{background:#00897b}.reset{background:#ef5350}
+.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,25px);background:#263238;color:white;padding:15px 22px;border-radius:15px;opacity:0;pointer-events:none;transition:.35s;z-index:20;text-align:center;max-width:90%;box-shadow:0 8px 25px #0003}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast strong{color:#ffe082}
+.confetti{position:fixed;top:-15px;width:10px;height:16px;z-index:30;pointer-events:none;animation:fall 2.7s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+.class-divider td{padding:0;height:9px;border:0;background:linear-gradient(90deg,#ff5252,#ffca28,#00c853,#00b0ff,#7c4dff)}
+.empty{text-align:center;padding:25px;color:#777}
+.note{text-align:center;color:#607d8b;font-size:13px}
+@media(max-width:650px){body{padding:9px}header h1{font-size:23px}.cards{grid-template-columns:1fr}.podium{gap:6px}.winner{font-size:12px;padding:10px 4px}.medal{font-size:28px}}
+@media print{body{background:white;padding:0}.actions,.filters{display:none}.table-wrap{overflow:visible;box-shadow:none}table{min-width:0;font-size:9px}th,td{padding:5px 2px}.counter button{display:none}}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>🌟 عالم التميز والإبداع 🌟</h1>
+<p>الأستاذ الحسن ضياء | لوحة تقييم الطلاب 🏆</p>
+</header>
+
+<div class="cards">
+<div class="card">🏫 عدد الفصول<strong>4 فصول</strong></div>
+<div class="card">👨‍🎓 عدد الطلاب<strong id="studentCount">105</strong></div>
+<div class="card">⭐ معايير التقييم<strong>6 معايير</strong></div>
+</div>
+
+<div class="filters" id="filters">
+<button class="active" data-class="all">كل الفصول</button>
+<button data-class="5/2">5/2</button>
+<button data-class="3/3">3/3</button>
+<button data-class="2/2">2/2</button>
+<button data-class="5/3">5/3</button>
+</div>
+
+<h2 class="section-title">🏆 منصة أبطال الفصل 🏆</h2>
+<div class="podium" id="podium"></div>
+
+<h2 class="section-title" id="tableTitle">📋 جميع الطلاب</h2>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>الترتيب</th><th>اسم الطالب</th><th>الفصل</th>
+<th>المشاركة العلمية</th><th>المشاركة الحياتية</th>
+<th>السلوك</th><th>الأدوات</th><th>الانضباط</th>
+<th>ورق الاختبارات</th><th>المجموع</th>
+</tr></thead>
+<tbody id="studentsBody"></tbody>
+</table>
+</div>
+
+<div class="actions">
+<button class="action print" onclick="window.print()">🖨️ طباعة النتائج</button>
+<button class="action reset" onclick="resetScores()">🔄 تصفير التقييمات</button>
+</div>
+<p class="note">اضغط + لإضافة نقطة أو − لخصم نقطة. التقييمات تُحفظ تلقائيًا على هذا المتصفح.</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const groups = {
+"5/2": {
+grade:"الثاني الثانوي", section:"5",
+names:[
+"ابراهيم خالد ابراهيم عبدالرحمن الوايل",
+"احمد طلال صالح سعيد باخشوين",
+"الحسن علي حسن علي رديني",
+"ثامر محمد نوار العتيبي",
+"خالد وليد صالح عبدالله الغامدي",
+"راشد عبدالله علي محمد الرزيحي",
+"سعود عبدالله سعود الجمعه",
+"صقر محمد فهد محمد الموسى",
+"عبدالرحمن عبدالعزيز محمد عبدالعزيز السويدان",
+"عبدالرحمن فهد عبدالرحمن فهد الفرشان",
+"عبدالرحمن مبارك راشد عبدالرحمن ال موينع",
+"عبدالعزيز بدر عبدالله ناصر التخيفي",
+"عبدالكريم خالد عبدالكريم عبدالله الجريسي",
+"عبدالله تركي عبدالله عبدالرحمن العتيق",
+"عبدالمحسن محمد عيسى محمد الدريبي",
+"عبدالوهاب نامي عبدالرحمن نامي النامي",
+"فهد إبراهيم فهد سعد الدوسري",
+"فهد عبدالعزيز عبدالله عبدالعزيز بن سحيم",
+"فهد فيصل فهد الوحيمر",
+"فهد محمد فهد سعد الدخيني",
+"فيصل محمد عبدالله صالح المسعد",
+"مازن محمد حاصل محمد الأسمري",
+"متعب عبدالعزيز حسن عبدالعزيز الدوسري",
+"محمد خالد عبدالعزيز ناصر المريدي",
+"محمد سعد صالح محمد الشعيفي",
+"محمد عبدالله فهد عبدالرحمن المحمود",
+"نايف عايض مفرح عايض القحطاني",
+"نواف مبارك يحيى محمد النجيم"
+]},
+"3/3": {
+grade:"الثالث الثانوي", section:"3",
+names:[
+"باسل مبارك فرحان الدوسري",
+"تركي علي محي الاحمري",
+"راكان مشعل محمد الدوس",
+"رسام بدر مرزوق العتيبي",
+"زياد سيف سلمان البريدي",
+"سعد عبدالرحمن سعد النواش",
+"سعود عبدالرحمن عبدالله عبدالله النبهان",
+"سلمان عبدالمحسن سلمان الهويدي",
+"صالح فيصل صالح العتيبي",
+"عبدالعزيز خالد ظافر الهاجري",
+"عبدالله خالد عمر الهوساوي",
+"عبدالله سعد عبدالله الحماد",
+"عزام إبراهيم محمد ناصر الشبانات",
+"عوف حسن يحيى العسيري",
+"فارس احمد فارس الغامدي",
+"فارس سعود سعد العقيلي",
+"فارس محمد فارس الغامدي",
+"محمد عماد محمد السيد محمد",
+"محمد ماجد حمد العتيبي",
+"محمد مطلق محمد الحربي",
+"مشاري خالد عبدالرحمن المرشد",
+"مهند سالم محمد العسيري",
+"ناصر عبدالاله ناصر الداود",
+"نائل احمد ناصر العليان",
+"نواف عبدالله يحيى اليحيى",
+"يزن حاتم زيد الحازمي",
+"يزيد منصور عبدالعزيز ابراهيم بن نفيسه"
+]},
+"2/2": {
+grade:"الثاني الثانوي", section:"2",
+names:[
+"احمد علاء احمد جباره",
+"اسامة عادل سنحان الحيدري",
+"بندر عبدالعزيز عبدالرحمن ابراهيم الشريف",
+"تركي ماجد حمد الشرهان",
+"تميم علي محمد التميمي",
+"ثامر عطا الله حدرجان الهذلي",
+"حسام ماجد ناصر الذروي",
+"حسن سعيد حسن الحصري",
+"ريان خالد سعد مبارك كليب",
+"سلطان عبدالله محمد عبدالعزيز الداود",
+"سلطان منصور صالح الداود",
+"شقران احمد علي البواردي",
+"صالح ابراهيم صالح محمد بن جنيح",
+"عبدالرحمن نايف ثقل العتيبي",
+"عبدالملك رائد يحيى غروي 0",
+"عزام فهد سعود عبدالرحمن البواردي",
+"غسان مبارك بكر البكر",
+"فراس سعد عبدالله الغريبي",
+"فواز عادل سعد عبدالعزيز آل عبدالسلام",
+"فيصل حمود سالم القحطاني",
+"فيصل عبدالرحمن محمد العروج",
+"فيصل فهد صالح الصميت",
+"محمد كمال محمد كمال الضماد",
+"معتصم عبدالله عطيه الكناني الزهراني",
+"يوسف بدر مرزوق العتيبي"
+]},
+"5/3": {
+grade:"الثالث الثانوي", section:"5",
+names:[
+"ابراهيم عبدالعزيز ابراهيم بن حمدان",
+"احمد فهد عبدالله الطمره",
+"إلياس صامل ماجد منير العتيبي",
+"بسام فهد طلق صنيدح المطيري",
+"بسام محمد عبدالله الدهيش",
+"ثامر فواز ثامر عبدالرحمن العمري",
+"خالد عبدالرحمن عبدالله عبدالرحمن العيسى",
+"خالد عبدالله ظاهر عبدالله العيسى",
+"ريان عبدالعزيز موسى محمد الموسى",
+"سعود فهد عبدالعزيز ناصر آل منصور",
+"سليمان مشعان عبدالمحسن مشعان الدوسري",
+"طلال هذال معجب القحطاني",
+"عبدالعزيز فهد عبدالعزيز ابراهيم المبدل",
+"عبدالله سلمان عبدالرزاق الجوهر",
+"عبدالله مساعد محمد ابراهيم العريفي",
+"عزام محمد سليمان فيحان الشلوي",
+"عمر فهد علي الوتيد",
+"فارس خالد محمد القاسم",
+"فيصل متعب طلق المطيري",
+"ماجد خالد شارع العتيبي",
+"محمد احمد محمد العيشان",
+"محمد خالد محمد الفدى",
+"محمد خالد محمد مقبل العتيبي",
+"محمد عبدالعزيز احمد يحي الصامطي",
+"ناصر عيسى ناصر عيسى الصليهم",
+"نواف عبدالعزيز تركي محمد تركي"
+]}
+};
+
+const criteria=["المشاركة العلمية","المشاركة الحياتية","السلوك","الأدوات","الانضباط","ورق الاختبارات"];
+let currentClass="all";
+let students=[];
+let previousLeaders={};
+let toastTimer;
+
+function makeId(cls,index){return cls+"-"+index}
+function loadStudents(){
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem("teacherScoresV1")||"{}")}catch(e){}
+ students=[];
+ Object.entries(groups).forEach(([cls,group])=>{
+  group.names.forEach((name,index)=>{
+   const id=makeId(cls,index);
+   students.push({
+    id,name,cls,grade:group.grade,
+    scores:Array.isArray(saved[id])&&saved[id].length===6
+      ? saved[id].map(n=>Math.max(0,Number(n)||0))
+      : [0,0,0,0,0,0]
+   });
+  });
+ });
+ Object.keys(groups).forEach(cls=>{
+  previousLeaders[cls]=leaderFor(cls)?.id||null;
+ });
+}
+function saveStudents(){
+ const data={};
+ students.forEach(s=>data[s.id]=s.scores);
+ try{localStorage.setItem("teacherScoresV1",JSON.stringify(data))}catch(e){}
+}
+function total(s){return s.scores.reduce((a,b)=>a+b,0)}
+function leaderFor(cls){
+ return students.filter(s=>s.cls===cls)
+  .sort((a,b)=>total(b)-total(a)||a.id.localeCompare(b.id))[0]||null;
+}
+function visibleStudents(){
+ return students.filter(s=>currentClass==="all"||s.cls===currentClass)
+ .sort((a,b)=>total(b)-total(a)||a.cls.localeCompare(b.cls)||a.id.localeCompare(b.id));
+}
+function showToast(message){
+ const el=document.getElementById("toast");
+ el.innerHTML=message;
+ el.classList.add("show");
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>el.classList.remove("show"),3500);
+}
+function confetti(){
+ const colors=["#ff5252","#ffca28","#00c853","#00b0ff","#7c4dff","#ff80ab"];
+ for(let i=0;i<75;i++){
+  const piece=document.createElement("i");
+  piece.className="confetti";
+  piece.style.left=Math.random()*100+"vw";
+  piece.style.background=colors[i%colors.length];
+  piece.style.animationDelay=Math.random()*.8+"s";
+  piece.style.transform=`rotate(${Math.random()*360}deg)`;
+  document.body.appendChild(piece);
+  setTimeout(()=>piece.remove(),3800);
+ }
+}
+function updateLeaderEffect(cls){
+ const newLeader=leaderFor(cls);
+ const oldLeader=previousLeaders[cls];
+ if(newLeader && oldLeader && newLeader.id!==oldLeader){
+  confetti();
+  showToast("🎉 <strong>مبروك!</strong><br>أصبح "+newLeader.name+" في المركز الأول!<br>شكرًا على اجتهادك وتميزك ⭐");
+ }
+ previousLeaders[cls]=newLeader?.id||null;
+}
+function changeScore(id,index,amount,button){
+ const student=students.find(s=>s.id===id);
+ if(!student)return;
+ const oldLeader=leaderFor(student.cls)?.id||null;
+ const old=student.scores[index];
+ student.scores[index]=Math.max(0,old+amount);
+ if(student.scores[index]===old){
+  showToast("لا يمكن أن يكون التقييم أقل من صفر 🙂");
+  return;
+ }
+ saveStudents();
+ render();
+ const newLeader=leaderFor(student.cls)?.id||null;
+ if(newLeader!==oldLeader)updateLeaderEffect(student.cls);
+ else previousLeaders[student.cls]=newLeader;
+ showToast(amount>0?"✨ تمت إضافة نقطة للطالب: "+student.name:"➖ تم خصم نقطة من الطالب: "+student.name);
+}
+function render(){
+ const list=visibleStudents();
+ document.getElementById("studentCount").textContent=students.length;
+ document.getElementById("tableTitle").textContent=
+  currentClass==="all"?"📋 جميع الطلاب":"📋 طلاب الفصل "+currentClass;
+ const body=document.getElementById("studentsBody");
+ body.replaceChildren();
+
+ let lastClass=null;
+ list.forEach((s,index)=>{
+  if(currentClass==="all"&&s.cls!==lastClass){
+   if(lastClass!==null){
+    const divider=document.createElement("tr");
+    divider.className="class-divider";
+    const td=document.createElement("td");
+    td.colSpan=10;
+    divider.appendChild(td);
+    body.appendChild(divider);
+   }
+   lastClass=s.cls;
+   const heading=document.createElement("tr");
+   const headingCell=document.createElement("td");
+   headingCell.colSpan=10;
+   headingCell.style.cssText="background:#ede7f6;color:#4527a0;font-weight:bold;text-align:right;padding:12px";
+   headingCell.textContent="📚 الفصل "+s.cls+" — "+s.grade;
+   heading.appendChild(headingCell);
+   body.appendChild(heading);
+  }
+
+  const tr=document.createElement("tr");
+  const rank=document.createElement("td");
+  rank.className="rank";
+  rank.textContent=index+1;
+  tr.appendChild(rank);
+
+  const name=document.createElement("td");
+  name.className="student";
+  name.textContent=s.name;
+  tr.appendChild(name);
+
+  const cls=document.createElement("td");
+  cls.className="class-cell";
+  cls.textContent=s.cls;
+  tr.appendChild(cls);
+
+  s.scores.forEach((score,i)=>{
+   const td=document.createElement("td");
+   const controls=document.createElement("div");
+   controls.className="counter";
+
+   const minus=document.createElement("button");
+   minus.className="minus";
+   minus.textContent="−";
+   minus.title="خصم نقطة";
+   minus.addEventListener("click",()=>changeScore(s.id,i,-1));
+
+   const value=document.createElement("span");
+   value.className="value";
+   value.textContent=score;
+
+   const plus=document.createElement("button");
+   plus.className="plus";
+   plus.textContent="+";
+   plus.title="إضافة نقطة";
+   plus.addEventListener("click",()=>changeScore(s.id,i,1));
+
+   controls.append(minus,value,plus);
+   td.appendChild(controls);
+   tr.appendChild(td);
+  });
+
+  const sum=document.createElement("td");
+  sum.className="total";
+  sum.textContent=total(s);
+  tr.appendChild(sum);
+  body.appendChild(tr);
+ });
+ renderPodium();
+}
+function renderPodium(){
+ const podium=document.getElementById("podium");
+ podium.replaceChildren();
+ let top;
+ if(currentClass==="all"){
+  top=students.slice().sort((a,b)=>total(b)-total(a)||a.id.localeCompare(b.id)).slice(0,3);
+ }else{
+  top=students.filter(s=>s.cls===currentClass)
+   .sort((a,b)=>total(b)-total(a)||a.id.localeCompare(b.id)).slice(0,3);
+ }
+ const medals=["🥇","🥈","🥉"];
+ top.forEach((s,i)=>{
+  const card=document.createElement("div");
+  card.className="winner"+(i===0?" first":"");
+  const medal=document.createElement("div");
+  medal.className="medal";
+  medal.textContent=medals[i];
+  const place=document.createElement("div");
+  place.textContent=["المركز الأول","المركز الثاني","المركز الثالث"][i];
+  const name=document.createElement("div");
+  name.className="name";
+  name.textContent=s.name;
+  const score=document.createElement("div");
+  score.className="score";
+  score.textContent=total(s)+" نقطة";
+  const cls=document.createElement("div");
+  cls.className="class-label";
+  cls.textContent="الفصل "+s.cls;
+  card.append(medal,place,name,score,cls);
+  podium.appendChild(card);
+ });
+ if(!top.length){
+  podium.textContent="لا يوجد طلاب";
+ }
+}
+function resetScores(){
+ if(!confirm("هل أنت متأكد من تصفير جميع تقييمات الفصول الأربعة؟"))return;
+ students.forEach(s=>s.scores=[0,0,0,0,0,0]);
+ saveStudents();
+ Object.keys(groups).forEach(cls=>previousLeaders[cls]=leaderFor(cls)?.id||null);
+ render();
+ showToast("🔄 تم تصفير جميع التقييمات");
+}
+document.getElementById("filters").addEventListener("click",e=>{
+ const button=e.target.closest("button[data-class]");
+ if(!button)return;
+ currentClass=button.dataset.class;
+ document.querySelectorAll(".filters button").forEach(b=>b.classList.toggle("active",b===button));
+ render();
+});
+loadStudents();
+render();
+</script>
+</body>
+</html>
